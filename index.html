@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F7F3EC">
+<title>مَساحةٌ لكِ</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#F7F3EC;
+    --ink:#1E2A38;
+    --muted:#5C6470;
+    --rose:#C9A6A0;
+    --rose-deep:#A8827A;
+    --gold:#B89B72;
+    --line:#DED5C6;
+    --serif:"Amiri", "Noto Naskh Arabic", "Times New Roman", serif;
+    --sans:"IBM Plex Sans Arabic", "Tajawal", system-ui, -apple-system, sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-weight:300;
+    font-size:clamp(16px, 1.6vw, 18px);
+    line-height:2;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  body.locked{ overflow:hidden; }
+
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background:radial-gradient(circle at 50% 30%, rgba(184,155,114,.09), transparent 55%);
+  }
+
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:100;
+    pointer-events:none;
+    opacity:.045;
+    mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection{ background:var(--rose); color:#fff; }
+
+  h1,h2,h3{
+    font-family:var(--serif);
+    font-weight:400;
+    line-height:1.5;
+    margin:0;
+  }
+  h1{
+    font-size:clamp(42px, 9vw, 76px);
+    letter-spacing:.01em;
+    position:relative;
+  }
+  h1::after{
+    content:"";
+    display:block;
+    width:70px;
+    height:1px;
+    background:var(--gold);
+    margin:26px auto 0;
+    opacity:.6;
+  }
+  h2{
+    font-size:clamp(24px, 4vw, 36px);
+    line-height:1.75;
+  }
+  p{ margin:0; }
+
+  .shimmer{
+    background:linear-gradient(90deg, var(--ink) 0%, var(--gold) 45%, var(--ink) 100%);
+    background-size:220% 100%;
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:shimmer 8s ease-in-out infinite;
+  }
+  @keyframes shimmer{
+    0%,100%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+  }
+
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+
+  .progress-bar{
+    position:fixed;
+    top:0;
+    right:0;
+    height:2px;
+    width:0%;
+    background:linear-gradient(90deg, var(--gold), var(--rose));
+    z-index:1800;
+    transition:width .1s linear;
+    pointer-events:none;
+    opacity:0;
+  }
+  .progress-bar.visible{ opacity:1; }
+
+  .trail-dot{
+    position:fixed;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:radial-gradient(circle, var(--gold), transparent 70%);
+    pointer-events:none;
+    z-index:1500;
+    animation:trailFade 1s ease-out forwards;
+    will-change:transform, opacity;
+    box-shadow:0 0 8px rgba(184,155,114,.55);
+  }
+  @keyframes trailFade{
+    0%   { opacity:.9; transform:scale(1) translate(0, 0); }
+    100% { opacity:0; transform:scale(.2) translate(var(--dx, 0), var(--dy, 0)); }
+  }
+
+  .petal{
+    position:fixed;
+    top:-30px;
+    width:10px;
+    height:10px;
+    background:radial-gradient(ellipse at 30% 30%, var(--rose), var(--rose-deep));
+    border-radius:100% 0 100% 0;
+    pointer-events:none;
+    z-index:0;
+    opacity:0;
+    animation:petalFall linear forwards;
+    will-change:transform, opacity;
+    filter:blur(.3px);
+  }
+  @keyframes petalFall{
+    0%   { transform:translateY(0) rotate(0deg); opacity:0; }
+    12%  { opacity:.5; }
+    88%  { opacity:.3; }
+    100% { transform:translateY(105vh) rotate(360deg); opacity:0; }
+  }
+
+  .seal{
+    position:fixed;
+    bottom:24px;
+    left:24px;
+    width:46px;
+    height:46px;
+    display:grid;
+    place-items:center;
+    color:var(--rose);
+    opacity:0;
+    transform:scale(.3) translateY(20px);
+    transition:opacity .9s ease, transform .9s cubic-bezier(.34,1.56,.64,1);
+    pointer-events:none;
+    z-index:1500;
+    filter:drop-shadow(0 4px 14px rgba(201,166,160,.55));
+  }
+  .seal.visible{
+    opacity:1;
+    transform:scale(1) translateY(0);
+  }
+  .seal svg{ display:block; }
+  .seal::before{
+    content:"";
+    position:absolute;
+    inset:-10px;
+    border-radius:50%;
+    border:1px solid var(--rose);
+    opacity:.5;
+    animation:sealPulse 3.2s ease-in-out infinite;
+  }
+  @keyframes sealPulse{
+    0%,100%{ transform:scale(1); opacity:.45; }
+    50%{ transform:scale(1.3); opacity:0; }
+  }
+
+  .music-btn{
+    position:fixed;
+    bottom:24px;
+    right:24px;
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    border:1px solid var(--gold);
+    background:rgba(255,255,255,.7);
+    color:var(--ink);
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    z-index:1500;
+    opacity:0;
+    transform:scale(.6);
+    transition:opacity .6s ease,
+               transform .6s cubic-bezier(.34,1.56,.64,1),
+               background .35s ease,
+               color .35s ease,
+               border-color .35s ease;
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+  }
+  .music-btn.visible{
+    opacity:1;
+    transform:scale(1);
+  }
+  .music-btn:hover{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+  .music-btn:focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:4px;
+  }
+  .music-btn.playing{
+    background:var(--gold);
+    color:var(--paper);
+    border-color:var(--gold);
+    animation:musicPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes musicPulse{
+    0%,100%{ box-shadow:0 0 0 0 rgba(184,155,114,.5); }
+    50%{ box-shadow:0 0 0 12px rgba(184,155,114,0); }
+  }
+
+  .gate{
+    position:fixed;
+    inset:0;
+    z-index:2000;
+    display:grid;
+    place-items:center;
+    padding:24px;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(184,155,114,.12), transparent 55%),
+      var(--paper);
+    transition:opacity .9s ease, visibility .9s ease;
+    animation:gateIn .9s ease both;
+  }
+  @keyframes gateIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+  }
+  .gate.hidden{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+  .gate-inner{
+    width:100%;
+    max-width:520px;
+    text-align:center;
+  }
+  .gate-title{
+    margin-top:4px;
+    font-size:clamp(38px, 8vw, 64px);
+  }
+  .gate-sub{
+    color:var(--muted);
+    margin-top:22px;
+    line-height:2.1;
+    font-size:clamp(15px, 2vw, 17px);
+  }
+  .gate-form{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    margin-top:36px;
+  }
+  .gate-input{
+    font-family:var(--sans);
+    font-size:17px;
+    font-weight:300;
+    width:100%;
+    max-width:300px;
+    padding:14px 18px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:rgba(255,255,255,.55);
+    color:var(--ink);
+    text-align:center;
+    letter-spacing:.08em;
+    outline:none;
+    transition:border-color .4s ease, box-shadow .4s ease, background .4s ease;
+  }
+  .gate-input::placeholder{
+    color:#A69B8A;
+    letter-spacing:.05em;
+    font-size:14px;
+  }
+  .gate-input:focus{
+    border-color:var(--gold);
+    background:rgba(255,255,255,.85);
+    box-shadow:0 0 0 4px rgba(184,155,114,.15);
+  }
+  .gate-btn{ margin-top:6px; }
+  .gate-error{
+    color:#B5625F;
+    font-size:14px;
+    margin-top:14px;
+    min-height:1.4em;
+    font-family:var(--serif);
+  }
+  .gate-form.shake{
+    animation:shake .5s cubic-bezier(.36,.07,.19,.97);
+  }
+  @keyframes shake{
+    10%,90%{ transform:translateX(-1px); }
+    20%,80%{ transform:translateX(2px); }
+    30%,50%,70%{ transform:translateX(-4px); }
+    40%,60%{ transform:translateX(4px); }
+  }
+
+  main{
+    position:relative;
+    z-index:1;
+  }
+  section{
+    position:relative;
+    min-height:100svh;
+    display:grid;
+    place-items:center;
+    padding:clamp(72px, 11vh, 140px) 24px;
+  }
+  .wrap{ width:100%; max-width:660px; }
+  .center{ text-align:center; }
+
+  .eyebrow{
+    font-size:12.5px;
+    letter-spacing:.16em;
+    color:var(--gold);
+    margin-bottom:22px;
+    font-weight:400;
+  }
+  .lead{
+    color:var(--muted);
+    font-size:clamp(16px, 2vw, 19px);
+    margin-top:26px;
+    line-height:2.15;
+  }
+  .verse{
+    font-family:var(--serif);
+    font-size:clamp(20px, 3vw, 28px);
+    line-height:2.2;
+    color:var(--ink);
+  }
+  .verse.soft{ color:var(--muted); }
+
+  .rule{
+    width:56px;
+    height:1px;
+    background:var(--gold);
+    opacity:.65;
+    margin:34px 0;
+  }
+  .rule.center{ margin-inline:auto; }
+
+  .btn{
+    font-family:var(--sans);
+    font-size:15px;
+    font-weight:400;
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--gold);
+    border-radius:999px;
+    padding:14px 36px;
+    margin-top:40px;
+    cursor:pointer;
+    transition:background .45s ease, color .45s ease, border-color .45s ease, letter-spacing .45s ease, box-shadow .45s ease;
+  }
+  .btn:hover{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+    letter-spacing:.03em;
+    box-shadow:0 8px 22px rgba(30,42,56,.12);
+  }
+  .btn:focus-visible{ outline:2px solid var(--gold); outline-offset:4px; }
+
+  #quote .verse{
+    font-style:italic;
+    letter-spacing:.005em;
+  }
+
+  .whisper{
+    min-height:8em;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:var(--serif);
+    font-size:clamp(21px, 3.2vw, 31px);
+    line-height:2.05;
+    transition:opacity .55s ease, transform .55s ease;
+    opacity:1;
+    transform:none;
+    padding:0 6px;
+  }
+  .whisper.out{ opacity:0; transform:translateY(8px); }
+
+  .promises{
+    display:grid;
+    gap:16px;
+    grid-template-columns:1fr;
+    margin-top:40px;
+  }
+  @media (min-width:640px){
+    .promises{ grid-template-columns:1fr 1fr; }
+  }
+  .promise{
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.45);
+    padding:22px 24px;
+    border-radius:2px;
+    transition:border-color .6s ease, background .6s ease, transform .6s ease;
+  }
+  .promise:hover{
+    border-color:var(--gold);
+    background:rgba(255,255,255,.7);
+    transform:translateY(-2px);
+  }
+  .promise .n{
+    font-family:var(--serif);
+    color:var(--gold);
+    font-size:14px;
+    letter-spacing:.06em;
+  }
+  .promise p{ margin-top:6px; }
+
+  .timer{
+    display:flex;
+    justify-content:center;
+    gap:clamp(10px, 2.5vw, 22px);
+    margin-top:36px;
+    direction:ltr;
+  }
+  .timer .unit{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    min-width:clamp(56px, 13vw, 78px);
+    padding:clamp(14px, 2.4vw, 20px) clamp(8px, 2vw, 14px);
+    border:1px solid var(--line);
+    border-radius:2px;
+    background:rgba(255,255,255,.45);
+    transition:border-color .6s ease, transform .6s ease;
+  }
+  .timer .unit:hover{
+    border-color:var(--gold);
+    transform:translateY(-2px);
+  }
+  .timer .unit b{
+    font-family:var(--serif);
+    font-size:clamp(26px, 5.5vw, 42px);
+    font-weight:400;
+    color:var(--ink);
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-.01em;
+  }
+  .timer .unit span{
+    font-size:11.5px;
+    color:var(--muted);
+    letter-spacing:.08em;
+    margin-top:10px;
+  }
+
+  .memory{
+    display:grid;
+    gap:36px;
+    margin-top:40px;
+  }
+  figure{ margin:0; }
+  .photo{
+    width:100%;
+    min-height:180px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:2px;
+    display:grid;
+    place-items:center;
+    color:#A69B8A;
+    font-size:13px;
+    letter-spacing:.04em;
+    overflow:hidden;
+    box-shadow:0 8px 24px rgba(30,42,56,.06);
+    transition:box-shadow .7s ease, transform .7s ease;
+  }
+  .photo:hover{
+    box-shadow:0 14px 34px rgba(30,42,56,.10);
+    transform:translateY(-2px);
+  }
+  .photo img{
+    width:100%;
+    height:auto;
+    max-height:540px;
+    object-fit:contain;
+    display:block;
+  }
+  figcaption{
+    margin-top:14px;
+    font-family:var(--serif);
+    color:var(--muted);
+    font-size:16.5px;
+    text-align:center;
+    line-height:1.9;
+  }
+
+  .breath{
+    width:min(64vw, 260px);
+    aspect-ratio:1;
+    border-radius:50%;
+    margin:34px auto 0;
+    background:radial-gradient(circle at 35% 30%, rgba(201,166,160,.36), rgba(184,155,114,.16));
+    border:1px solid rgba(184,155,114,.45);
+    display:grid;
+    place-items:center;
+    font-family:var(--serif);
+    font-size:clamp(16px, 2.4vw, 21px);
+    color:var(--ink);
+    animation:breathe 12s ease-in-out infinite;
+  }
+  .breath-text{ display:block; letter-spacing:.04em; }
+  @keyframes breathe{
+    0%   { transform:scale(1); }
+    33%  { transform:scale(1.28); }
+    42%  { transform:scale(1.28); }
+    92%  { transform:scale(1); }
+    100% { transform:scale(1); }
+  }
+
+  .player{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-top:34px;
+    padding:14px 22px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:rgba(255,255,255,.5);
+    transition:border-color .6s ease;
+  }
+  .player:hover{ border-color:var(--gold); }
+  .player-btn{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    border:1px solid var(--gold);
+    background:transparent;
+    color:var(--ink);
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    flex-shrink:0;
+    transition:background .35s ease, color .35s ease, border-color .35s ease;
+  }
+  .player-btn:hover{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+  .player-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:4px; }
+  .player-bar{
+    flex:1;
+    height:2px;
+    background:var(--line);
+    border-radius:2px;
+    position:relative;
+    overflow:hidden;
+  }
+  .player-progress{
+    position:absolute;
+    inset:0;
+    width:0%;
+    background:var(--gold);
+    transition:width .12s linear;
+  }
+  .player-time{
+    font-family:var(--serif);
+    font-size:14px;
+    color:var(--muted);
+    min-width:44px;
+    text-align:end;
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(14px);
+    transition:opacity 1000ms ease, transform 1000ms ease;
+  }
+  .reveal.in{ opacity:1; transform:none; }
+
+  footer{
+    text-align:center;
+    padding:48px 24px 64px;
+    color:var(--muted);
+    font-family:var(--serif);
+    font-size:15px;
+    opacity:.8;
+    position:relative;
+    z-index:1;
+  }
+  .pulse{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--gold);
+    margin:40px auto 0;
+    animation:pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:.4; transform:scale(1); }
+    50%{ opacity:1; transform:scale(1.35); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .reveal{ opacity:1; transform:none; transition:none; }
+    .breath{ animation:none; }
+    .whisper{ transition:none; }
+    .pulse{ animation:none; }
+    .shimmer{ animation:none; -webkit-text-fill-color:var(--ink); }
+    body::after{ display:none; }
+    .petal, .trail-dot{ display:none; }
+    .seal::before{ animation:none; }
+    .music-btn.playing{ animation:none; }
+  }
+</style>
+</head>
+
+<body class="locked">
+
+<div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-inner">
+    <p class="eyebrow">إلى التي تُتقنُ التعبَ بصمت</p>
+    <h1 class="gate-title" id="gateTitle"><span class="shimmer">مَساحةٌ لكِ</span></h1>
+    <p class="gate-sub">
+      هذا المكانُ لكِ وحدكِ.<br>
+      لكنهُ يحتاجُ مفتاحًا.
+    </p>
+
+    <form class="gate-form" id="gateForm" autocomplete="off">
+      <label for="gateInput" class="sr-only">التاريخ</label>
+      <input type="text" id="gateInput" class="gate-input"
+             dir="ltr" placeholder="dd / mm / yyyy"
+             autocomplete="off" spellcheck="false">
+      <button type="submit" class="btn gate-btn">ادخلي</button>
+    </form>
+
+    <p class="gate-error" id="gateError" role="alert" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="seal" id="seal" aria-hidden="true">
+  <svg viewBox="0 0 24 24" width="26" height="26">
+    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/>
+  </svg>
+</div>
+
+<button class="music-btn" id="musicBtn" aria-label="تشغيل الموسيقى">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" id="musicIcon">
+    <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+  </svg>
+</button>
+<audio id="bgMusic" loop preload="auto">
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<main id="content">
+
+  <section id="top">
+    <div class="wrap center">
+      <p class="eyebrow">١ · إلى التي تُتقنُ التعبَ بصمت</p>
+      <h1><span class="shimmer">مَساحةٌ لكِ</span></h1>
+      <p class="lead">
+        لا شيءَ يُطلَبُ منكِ هنا.<br>
+        لا ردٌّ، ولا ابتسامةٌ إن لم تكن لكِ.<br>
+        فقط اجلسي. الكونُ يستطيعُ الانتظار.
+      </p>
+      <button class="btn" id="enter">ادخلي بهدوء</button>
+    </div>
+  </section>
+
+  <section id="letter">
+    <div class="wrap reveal">
+      <p class="eyebrow">٢ · رسالة أولى</p>
+      <p class="verse">
+        يا من تحملين النهارَ كله على كتفيكِ،<br>
+        لا بأس أن تنكسري قليلًا.<br><br>
+        أعرفُ أنكِ تُتقنينَ الابتسامةَ في وجه العالم،<br>
+        بينما بداخلكِ معركةٌ لا يعلمُ بها أحد.<br><br>
+        الأشياءُ الجميلةُ لا تُبنى دائمًا بداخلنا؛<br>
+        أحيانًا تُبنى حولنا، بأيدٍ تحبنا.
+      </p>
+      <div class="rule"></div>
+      <p class="verse soft">
+        أنا هنا. لستُ في عجلة.<br>
+        ولن أطلبَ منكِ أن تكوني بخيرٍ قبل أن تكوني.
+      </p>
+    </div>
+  </section>
+
+  <section id="quote">
+    <div class="wrap center reveal">
+      <p class="verse soft">
+        «بعضُ الأيامِ لا تحتاجُ إلى حلٍّ،<br>
+        بل إلى يدٍ تُمسَك.»
+      </p>
+    </div>
+  </section>
+
+  <section id="whispers">
+    <div class="wrap center reveal">
+      <p class="eyebrow">٣ · همسات</p>
+      <p class="whisper" id="whisper" aria-live="polite">اضغطي، وستأتي كلمةٌ تشبهكِ.</p>
+      <button class="btn" id="whisperBtn">خذي كلمةً تشبهكِ</button>
+    </div>
+  </section>
+
+  <section id="promises">
+    <div class="wrap reveal">
+      <p class="eyebrow">٤ · وعودٌ صغيرة</p>
+      <h2>لا كلامًا كثيرًا، بل أشياءُ صغيرةٌ تُنجَز.</h2>
+
+      <div class="promises">
+        <div class="promise"><span class="n">وعدٌ أول</span><p>يومٌ كاملٌ لا تلمسينَ فيه شيئًا.</p></div>
+        <div class="promise"><span class="n">وعدٌ ثانٍ</span><p>عناقٌ طويلٌ بلا كلام.</p></div>
+        <div class="promise"><span class="n">وعدٌ ثالث</span><p>أن أسمعَكِ حتى النهاية، دون أن أحاولَ إصلاحَ شيء.</p></div>
+        <div class="promise"><span class="n">وعدٌ رابع</span><p>عشاءٌ دافئ، ولو كان متأخرًا.</p></div>
+        <div class="promise"><span class="n">وعدٌ خامس</span><p>أن أبقى.</p></div>
+        <div class="promise"><span class="n">وعدٌ سادس</span><p>أن أحبَّكِ حتى حين تنسينَ كيف تحبينَ نفسَكِ.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="timer">
+    <div class="wrap center reveal">
+      <p class="eyebrow">٥ · عدّادُنا</p>
+      <h2 id="timer-prefix">مضى على بدايتنا</h2>
+
+      <div class="timer" dir="ltr" aria-live="polite">
+        <div class="unit"><b id="t-days">0</b><span>يوم</span></div>
+        <div class="unit"><b id="t-hours">00</b><span>ساعة</span></div>
+        <div class="unit"><b id="t-mins">00</b><span>دقيقة</span></div>
+        <div class="unit"><b id="t-secs">00</b><span>ثانية</span></div>
+      </div>
+
+      <p class="lead" id="timer-lead">كلُّ ثانيةٍ منها كانت تستحقّ.</p>
+    </div>
+  </section>
+
+  <section id="memory">
+    <div class="wrap reveal">
+      <p class="eyebrow">٦ · ذاكرة</p>
+      <h2>بعضُ الأشياءِ لا تُروى، تُحفَظ.</h2>
+
+      <div class="memory">
+        <figure>
+          <div class="photo"><img src="photo1.jpg" alt=""></div>
+          <figcaption>هنا كانت قلوبُنا معًا، دون أن نتحدّث.</figcaption>
+        </figure>
+
+        <figure>
+          <div class="photo"><img src="photo2.jpg" alt=""></div>
+          <figcaption>هنا فهمتُ أنَّ الطمأنينةَ أن تكونَ أشيائي معكِ.</figcaption>
+        </figure>
+
+        <figure>
+          <div class="photo"><img src="photo3.jpg" alt=""></div>
+          <figcaption>هنا، حين تلامست قلوبُنا.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="breath">
+    <div class="wrap center reveal">
+      <p class="eyebrow">٧ · نَفَس</p>
+      <div class="breath" aria-hidden="true">
+        <span class="breath-text">شهيق</span>
+      </div>
+      <p class="lead">
+        لا تفعلي شيئًا.<br>
+        فقط تنفّسي مع الدائرة.<br>
+        شهيقٌ أربعٌ هادئة، زفيرٌ أطولُ قليلًا.<br>
+        جسمُكِ يعرفُ الطريقَ إلى الهدوء.
+      </p>
+    </div>
+  </section>
+
+  <section id="voice">
+    <div class="wrap center reveal">
+      <p class="eyebrow">٨ · صوت</p>
+      <h2>صوتي لكِ، إن احتجتِ.</h2>
+      <p class="lead">شغّليه وأنتِ مغمضةُ العينين.</p>
+
+      <div class="player">
+        <button class="player-btn" id="playBtn" aria-label="تشغيل الصوت">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" id="playIcon">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+        <div class="player-bar">
+          <div class="player-progress" id="progress"></div>
+        </div>
+        <span class="player-time" id="time">0:00</span>
+      </div>
+
+      <audio id="audio" preload="none" src="voice.mp3"></audio>
+    </div>
+  </section>
+
+  <section id="last">
+    <div class="wrap center reveal">
+      <p class="eyebrow">٩ · الرسالة الأخيرة</p>
+      <p class="verse">
+        لو كان بيدي أن أهديكِ راحةً،<br>
+        لوضعتُها في كفِّكِ الآن.<br><br>
+        لكنني أهديكِ هذا:<br>
+        مكانًا صغيرًا على الإنترنت،<br>
+        لا يطلبُ منكِ شيئًا،<br>
+        ويذكّرُكِ أنكِ محبوبة.
+      </p>
+      <div class="rule center"></div>
+      <p class="verse soft">
+        أنا هنا. اليومَ وغدًا،<br>
+        وحين لا يكونُ هناك سبب.
+      </p>
+      <div class="pulse" aria-hidden="true"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>صُنع بهدوء، لكِ.</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ============ البوابة ============ */
+  const gate       = document.getElementById('gate');
+  const gateForm   = document.getElementById('gateForm');
+  const gateInput  = document.getElementById('gateInput');
+  const gateError  = document.getElementById('gateError');
+
+  const ACCEPTED = new Set([
+    '27/11/2026', '2026/11/27', '11/27/2026',
+    '27/11/26',   '27/11',      '2711',
+    '27112026',   '20261127',   '271126'
+  ]);
+
+  const DIGIT_MAP = {
+    '٠':'0','١':'1','٢':'2','٣':'3','٤':'4',
+    '٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'
+  };
+
+  function normalize(raw){
+    return (raw || '')
+      .trim()
+      .replace(/[٠-٩]/g, d => DIGIT_MAP[d] || d)
+      .replace(/[\s\-\.\/]+/g, '/')
+      .replace(/^\/+|\/+$/g, '');
+  }
+
+  let attempts = 0;
+
+  gateForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const val = normalize(gateInput.value);
+
+    if (!val){
+      gateError.textContent = 'اكتبي التاريخ أولًا.';
+      gateInput.focus();
+      return;
+    }
+
+    if (ACCEPTED.has(val)){
+      gateError.textContent = '';
+      unlock();
+    } else {
+      attempts++;
+      gateError.textContent = attempts >= 2
+        ? 'ليست هذه… جرّبي صيغةً أخرى.'
+        : 'ليست هذه…';
+      gateForm.classList.remove('shake');
+      void gateForm.offsetWidth;
+      gateForm.classList.add('shake');
+      gateInput.select();
+    }
+  });
+
+  gateInput.focus();
+
+  let unlocked = false;
+
+  function unlock(){
+    if (unlocked) return;
+    unlocked = true;
+
+    document.body.classList.remove('locked');
+    gate.classList.add('hidden');
+
+    initReveal();
+    startTimer();
+    startBreath();
+    initScrollProgress();
+    initTrail();
+    startPetals();
+    maybeRestoreSeal();
+    startMusic();
+
+    if (bgMusic && bgMusic.paused && !usingSynth){
+      document.addEventListener('click', function retryMusic(){
+        if (bgMusic && bgMusic.paused && !usingSynth){
+          startMusic();
+        }
+      }, { once: true });
+    }
+
+    setTimeout(function(){ window.scrollTo(0, 0); }, 50);
+  }
+
+  /* ============ الظهور التدريجي ============ */
+  let revealInited = false;
+
+  function initReveal(){
+    if (revealInited) return;
+    revealInited = true;
+
+    const reveals = document.querySelectorAll('.reveal');
+
+    if (reduce || !('IntersectionObserver' in window)){
+      reveals.forEach(el => el.classList.add('in'));
+      return;
+    }
+
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting){
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
+
+    reveals.forEach(el => io.observe(el));
+  }
+
+  /* ============ زر الدخول ============ */
+  document.getElementById('enter').addEventListener('click', function () {
+    document.getElementById('letter').scrollIntoView({
+      behavior: reduce ? 'auto' : 'smooth'
+    });
+  });
+
+  /* ============ الهمسات ============ */
+  const whispers = [
+    'لستِ وحدكِ. حتى الصمتُ الذي بداخلكِ أعرفُه.',
+    'تعبُكِ لا يُقلّلُ منكِ؛ إنه فقط يقولُ إنكِ كنتِ تحاولين كثيرًا.',
+    'لو لم تستطيعي اليوم، فغدًا أيضًا لا بأس. أنا لا أستعجلكِ.',
+    'وجودُكِ يجعلُ الأشياءَ العاديّةَ أقلَّ عاديّة.',
+    'أحبكِ حين تكونين قويّة، وأحبكِ أكثرَ حين لا تكونين.',
+    'خذي نفسًا. ثم آخر. العالمُ ينتظر، لكنّني لا.',
+    'ليس مطلوبًا منكِ أن تشرحي شيئًا. أنا أفهمُكِ حتى في صمتِك.',
+    'أنتِ لستِ عبئًا على أحد. أنتِ سببٌ لشيءٍ جميلٍ في يومي.',
+    'حين يشتدُّ كلُّ شيء، تذكّري أنّ هناك من يختارُكِ كلَّ يوم.',
+    'لا بأس أن تكوني هادئة، ولا بأس أن تكوني متعبة. كلاكما أنتِ.',
+    'بعضُ الأيامِ لا تحتاجُ إلى حلٍّ، بل إلى يدٍ تُمسَك.',
+    'أنا لا أحبُّكِ لأنكِ قويّة. أحبُّكِ لأنكِ تحاولين.',
+    'لا تحملي كلَّ شيءٍ وحدكِ. أنا لم أُخلَقْ لأشاهد.',
+    'أنتِ لستِ في حاجةٍ إلى أن تُصلحي كلَّ شيءٍ الليلة. فقط تنفّسي.',
+    'أنا هنا، ولن أذهب. حتى لو لم تقولي شيئًا.'
+  ];
+
+  const whisperEl  = document.getElementById('whisper');
+  const whisperBtn = document.getElementById('whisperBtn');
+  let lastIndex = -1;
+
+  whisperBtn.addEventListener('click', function () {
+    let i;
+    do { i = Math.floor(Math.random() * whispers.length); }
+    while (whispers.length > 1 && i === lastIndex);
+    lastIndex = i;
+
+    whisperEl.classList.add('out');
+    setTimeout(function () {
+      whisperEl.textContent = whispers[i];
+      whisperEl.classList.remove('out');
+    }, reduce ? 0 : 420);
+  });
+
+  /* ============ التايمر ============ */
+  const START = new Date(2026, 10, 27, 0, 0, 0);
+  let timerInterval = null;
+
+  function startTimer(){
+    if (timerInterval) return;
+    updateTimer();
+    timerInterval = setInterval(updateTimer, 1000);
+  }
+
+  function updateTimer(){
+    const now  = new Date();
+    const diff = now - START;
+    const abs  = Math.abs(diff);
+    const past = diff >= 0;
+
+    const days    = Math.floor(abs / 86400000);
+    const hours   = Math.floor((abs % 86400000) / 3600000);
+    const minutes = Math.floor((abs % 3600000) / 60000);
+    const seconds = Math.floor((abs % 60000) / 1000);
+
+    document.getElementById('t-days').textContent  = days;
+    document.getElementById('t-hours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('t-mins').textContent  = String(minutes).padStart(2, '0');
+    document.getElementById('t-secs').textContent  = String(seconds).padStart(2, '0');
+
+    const prefixEl = document.getElementById('timer-prefix');
+    const leadEl   = document.getElementById('timer-lead');
+
+    if (prefixEl) prefixEl.textContent = past ? 'مضى على بدايتنا' : 'باقي على بدايتنا';
+    if (leadEl)   leadEl.textContent   = past
+      ? 'كلُّ ثانيةٍ منها كانت تستحقّ.'
+      : 'كلُّ ثانيةٍ تقرّبنا.';
+  }
+
+  /* ============ نَفَس ============ */
+  function startBreath(){
+    if (reduce) return;
+    const breathText = document.querySelector('.breath-text');
+    if (!breathText) return;
+
+    function cycle(){
+      breathText.textContent = 'شهيق';
+      setTimeout(function () {
+        breathText.textContent = 'احبسي';
+        setTimeout(function () {
+          breathText.textContent = 'زفير';
+          setTimeout(function () {
+            breathText.textContent = '…';
+            setTimeout(cycle, 1000);
+          }, 6000);
+        }, 1000);
+      }, 4000);
+    }
+    cycle();
+  }
+
+  /* ============ مشغّل الصوت ============ */
+  const audio     = document.getElementById('audio');
+  const playBtn   = document.getElementById('playBtn');
+  const playIcon  = document.getElementById('playIcon');
+  const progress  = document.getElementById('progress');
+  const timeEl    = document.getElementById('time');
+
+  const PLAY_PATH  = 'M8 5v14l11-7z';
+  const PAUSE_PATH = 'M6 5h4v14H6zM14 5h4v14h-4z';
+
+  playBtn.addEventListener('click', function () {
+    if (audio.paused){
+      audio.play().catch(function () {});
+      playIcon.innerHTML = '<path d="' + PAUSE_PATH + '"/>';
+    } else {
+      audio.pause();
+      playIcon.innerHTML = '<path d="' + PLAY_PATH + '"/>';
+    }
+  });
+
+  audio.addEventListener('timeupdate', function () {
+    if (audio.duration){
+      const pct = (audio.currentTime / audio.duration) * 100;
+      progress.style.width = pct + '%';
+      const m = Math.floor(audio.currentTime / 60);
+      const s = Math.floor(audio.currentTime % 60);
+      timeEl.textContent = m + ':' + (s < 10 ? '0' + s : s);
+    }
+  });
+
+  audio.addEventListener('ended', function () {
+    playIcon.innerHTML = '<path d="' + PLAY_PATH + '"/>';
+    progress.style.width = '0%';
+    timeEl.textContent = '0:00';
+  });
+
+  audio.addEventListener('error', function () {
+    const player = document.querySelector('.player');
+    if (player) player.style.display = 'none';
+    const voiceLead = document.querySelector('#voice .lead');
+    if (voiceLead) voiceLead.textContent = 'التسجيل غير متوفر الآن — لكنني هنا.';
+  });
+
+  /* ============ الموسيقى الخلفية ============ */
+  const bgMusic   = document.getElementById('bgMusic');
+  const musicBtn  = document.getElementById('musicBtn');
+  const musicIcon = document.getElementById('musicIcon');
+
+  const ICON_PLAY  = 'M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z';
+  const ICON_PAUSE = 'M6 5h4v14H6zM14 5h4v14h-4z';
+
+  let audioCtx   = null;
+  let synthTimer = null;
+  let usingSynth = false;
+
+  function startSoftSynth(){
+    if (usingSynth) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    audioCtx = audioCtx || new AudioContextClass();
+    if (audioCtx.state === 'suspended'){
+      audioCtx.resume().catch(function () {});
+    }
+
+    const notes = [261.63, 329.63, 392.00, 493.88];
+    let step = 0;
+
+    function playPad(){
+      if (!audioCtx || !usingSynth) return;
+      const now  = audioCtx.currentTime;
+      const osc  = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(notes[step % notes.length], now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.03, now + 0.8);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 3.8);
+      step++;
+    }
+
+    usingSynth = true;
+    playPad();
+    synthTimer = setInterval(playPad, 3400);
+
+    if (musicBtn)  musicBtn.classList.add('playing');
+    if (musicIcon) musicIcon.innerHTML = '<path d="' + ICON_PAUSE + '"/>';
+  }
+
+  function stopSoftSynth(){
+    usingSynth = false;
+    if (synthTimer){
+      clearInterval(synthTimer);
+      synthTimer = null;
+    }
+    if (musicBtn)  musicBtn.classList.remove('playing');
+    if (musicIcon) musicIcon.innerHTML = '<path d="' + ICON_PLAY + '"/>';
+  }
+
+  function startMusic() {
+    if (!bgMusic || !musicBtn) return;
+    musicBtn.classList.add('visible');
+    bgMusic.muted = false;
+    bgMusic.volume = 0.45;
+
+    bgMusic.play().then(function () {
+      stopSoftSynth();
+      musicBtn.classList.add('playing');
+      musicIcon.innerHTML = '<path d="' + ICON_PAUSE + '"/>';
+      console.log('BG Music playing:', bgMusic.currentSrc, 'duration:', bgMusic.duration);
+    }).catch(function (err) {
+      console.warn('BG Music failed:', err, 'errorCode:', bgMusic.error && bgMusic.error.code);
+      musicBtn.classList.remove('playing');
+      musicIcon.innerHTML = '<path d="' + ICON_PLAY + '"/>';
+    });
+  }
+
+  bgMusic.addEventListener('error', function () {
+    console.error('Audio element error code:', bgMusic.error && bgMusic.error.code);
+  });
+
+  if (bgMusic && musicBtn){
+    musicBtn.addEventListener('click', function () {
+      if (usingSynth){
+        stopSoftSynth();
+        return;
+      }
+      if (bgMusic.paused){
+        bgMusic.play().then(function () {
+          musicBtn.classList.add('playing');
+          musicIcon.innerHTML = '<path d="' + ICON_PAUSE + '"/>';
+        }).catch(function () {
+          startSoftSynth();
+        });
+      } else {
+        bgMusic.pause();
+        musicBtn.classList.remove('playing');
+        musicIcon.innerHTML = '<path d="' + ICON_PLAY + '"/>';
+      }
+    });
+  }
+
+  /* ============ شريط التقدّم ============ */
+  function initScrollProgress(){
+    const bar = document.getElementById('progressBar');
+    if (!bar) return;
+
+    bar.classList.add('visible');
+
+    function onScroll(){
+      const scrolled = window.scrollY;
+      const total    = document.documentElement.scrollHeight - window.innerHeight;
+      const pct      = total > 0 ? (scrolled / total) * 100 : 0;
+      bar.style.width = pct + '%';
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* ============ أثر المؤشر ============ */
+  function initTrail(){
+    if (reduce) return;
+
+    let lastTime = 0;
+    const INTERVAL = 45;
+
+    function spawnDot(x, y){
+      const now = Date.now();
+      if (now - lastTime < INTERVAL) return;
+      lastTime = now;
+
+      const dot = document.createElement('span');
+      dot.className = 'trail-dot';
+      dot.style.left = x + 'px';
+      dot.style.top  = y + 'px';
+      dot.style.setProperty('--dx', (Math.random() * 12 - 6) + 'px');
+      dot.style.setProperty('--dy', (Math.random() * 12 - 6) + 'px');
+      document.body.appendChild(dot);
+
+      setTimeout(function () { dot.remove(); }, 1000);
+    }
+
+    document.addEventListener('mousemove', function (e) {
+      spawnDot(e.clientX, e.clientY);
+    }, { passive: true });
+
+    document.addEventListener('touchmove', function (e) {
+      const t = e.touches[0];
+      if (t) spawnDot(t.clientX, t.clientY);
+    }, { passive: true });
+  }
+
+  /* ============ بتلات الورد ============ */
+  function startPetals(){
+    if (reduce) return;
+
+    const MAX_PETALS = 6;
+    let active = 0;
+
+    function spawnPetal(){
+      if (active >= MAX_PETALS) return;
+      active++;
+
+      const p = document.createElement('span');
+      p.className = 'petal';
+      p.style.left = (Math.random() * 100) + '%';
+      const size = 8 + Math.random() * 6;
+      p.style.width  = size + 'px';
+      p.style.height = size + 'px';
+      const dur = 12 + Math.random() * 10;
+      p.style.animationDuration = dur + 's';
+      p.style.opacity = '0';
+
+      document.body.appendChild(p);
+
+      setTimeout(function () {
+        p.remove();
+        active--;
+      }, (dur + 2) * 1000);
+    }
+
+    for (let i = 0; i < MAX_PETALS; i++){
+      setTimeout(spawnPetal, i * 2200);
+    }
+
+    setInterval(spawnPetal, 5500);
+  }
+
+  /* ============ الختم ============ */
+  const SEAL_KEY = 'masaha_seal_seen';
+
+  function showSeal(){
+    const seal = document.getElementById('seal');
+    if (!seal) return;
+    seal.classList.add('visible');
+    try { localStorage.setItem(SEAL_KEY, '1'); } catch (e) {}
+  }
+
+  function maybeRestoreSeal(){
+    try {
+      if (localStorage.getItem(SEAL_KEY) === '1'){
+        setTimeout(showSeal, 1200);
+        return;
+      }
+    } catch (e) {}
+
+    const lastSection = document.getElementById('last');
+    if (!lastSection) return;
+
+    if (reduce || !('IntersectionObserver' in window)){
+      showSeal();
+      return;
+    }
+
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting){
+          showSeal();
+          io.disconnect();
+        }
+      });
+    }, { threshold: 0.35 });
+
+    io.observe(lastSection);
+  }
+
+})();
+</script>
+
+</body>
+</html>
